@@ -33,8 +33,8 @@ let historico = [];
 //Salvar configuração//
 btnSalvar.addEventListener('click', () => {
     //Remove espaços desnecessários
-    config.endpoint = inputEndpoint.ariaValueMax.trim();
-    config.deployment = inputDeployment.ariaValueMax.trim();
+    config.endpoint = inputEndpoint.value.trim();
+    config.deployment = inputDeployment.value.trim();
     config.apiKey = inputApikey.value.trim();
     //Verificar se os três campos foram preenchidos//
     if(!config.endpoint || !config.deployment || !config.apiKey){
@@ -44,7 +44,7 @@ btnSalvar.addEventListener('click', () => {
 
 //Verificar se o endpoind possui o formato esperado//
 
-if (config.endpoint.includes('/openai/v1/responses')){
+if (!config.endpoint.includes('/openai/v1/responses')){
     statusConfig.textContent = '0 endpoint deve terminar com /openai/v1/responses.';
 
     return;
@@ -81,7 +81,7 @@ formChat.addEventListener('submit', async(evento) =>{
     adicionarMensagemNaTela('user', texto);
 
     //Limpar o campo texto//
-    campoMensagem.Value = '';
+    campoMensagem.value = '';
 
     //Adicionar a mensagem ao histórico//
     historico.push({
@@ -97,7 +97,7 @@ formChat.addEventListener('submit', async(evento) =>{
    
     //Desabilitar o botão enquanto aguarda a resposta//
 
-    const botaoEnviar = formChat.querySelector('buttom[type="submit"]');
+    const botaoEnviar = formChat.querySelector('button[type="submit"]');
     
     if(botaoEnviar){
         botaoEnviar.disabled = true;
@@ -111,7 +111,7 @@ formChat.addEventListener('submit', async(evento) =>{
         carregando.textContent = resposta;
 
         //Só adiciona ao histórico se recebemos uma resposta válida//
-        if(resposta && !resposta.startsWhit('Ocorreu um erro')){
+        if(resposta && !resposta.startsWith('Ocorreu um erro')){
 
             historico.push({
                 role: 'assistant',
@@ -128,9 +128,6 @@ formChat.addEventListener('submit', async(evento) =>{
             botaoEnviar.disabled = false;
         }
     
-        //Devolve o foco para o campo de mensagem//
-        campoMensagem.focus();
-        
 
         //Devolve o foco para o campo de mensagem//
         campoMensagem.focus();
@@ -163,7 +160,7 @@ async function perguntaParaAzure(){
 
         method: 'POST',
         headers:{
-            'Content-Type':'application,json',
+            'Content-Type':'application/json',
 
             //Chave de acesso da Azure//
             'api-key': config.apiKey
@@ -182,7 +179,7 @@ async function perguntaParaAzure(){
         try{
             const erroJson = JSON.parse(erroTexto);
             if(erroTexto.error?.message){
-                mensagemErro = erroJson.error.messagem;
+                mensagemErro = erroJson.error.message;
             }
         }catch{
             //Caso o retorno não seja JSON//
@@ -251,10 +248,10 @@ function adicionarMensagemNaTela(rementente, texto){
     div.textContent = texto;
 
     //Adiciona a mensagem ao chat//
-    listamensagens.appendChild(div);
+    listaMensagem.appendChild(div);
 
     //Rola automaticamente para a última mensagem//
-    listamensagens.scrollTop = listamensagens.scrollHeight;
+    listaMensagem.scrollTop = listaMensagem.scrollHeight;
 
     return div;
 
